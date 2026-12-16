@@ -17,7 +17,7 @@
 <div class="wrap"><div id="warn"></div><div class="row"><div id="count"></div><button id="mapBtn" onclick="mapOpen()">Question map</button></div><div class="track"><div id="bar"></div></div>
 <article id="card"><div class="row"><span class="tag" id="domain"></span><button id="bookmark" class="plain" onclick="mark()"></button></div><div id="scenario"></div><h1 id="title"></h1><div class="muted" id="hint"></div><div id="choices"></div><div id="feedback" role="status"></div><div class="action" id="actions"></div></article>
 <div class="row foot"><button id="prev" onclick="step(-1)">← Previous</button><span class="muted" id="saved"></span><button id="next" onclick="step(1)">Next →</button></div></div></main>
-<dialog id="modal"><div class="row"><h2 id="heading"></h2><button class="plain" aria-label="Close" onclick="$('modal').close()">✕</button></div><div id="content"></div></dialog>
+<dialog id="modal" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button class="plain" aria-label="Close" onclick="$('modal').close()">✕</button></div><div id="content"></div></dialog>
 <template id="source">
   <div class="source-list">
     <p>The source links in the key use the original item identifiers. C numbers omit the common gh600-d1 prefix and leading zeros. The compilation selects, groups and renumbers questions, adds letter labels where needed, and moves explanations to the key.</p>
@@ -104,7 +104,9 @@ save()
 $('stats').innerHTML='<span>Score <b>'+ok+' / '+total+'</b></span><span>Accuracy <b>'+(total?Math.round(100*ok/total)+'%':'—')+'</b></span>'
 function tab(m,t,ic){let a=list(m);return '<button '+(!a.length?'disabled':'')+' class="'+(s.mode===m?'on':'')+'" onclick="mode(\''+m+'\')">'+ic+t+'<small>'+(['miss','new','saved'].includes(m)?'':a.filter(done).length+'/')+a.length+'</small></button>'}
 $('nav').innerHTML=tab('all','All questions',grid)+tab('new','Unanswered',icon('M21 12A9 9 0 1 0 3 12A9 9 0 1 0 21 12M12 7V12L15 14'))+tab('miss','Incorrect',icon('M4 10A8 8 0 1 1 5 17M4 4V10H10'))+tab('saved','Bookmarks',flag)+'<label>Exam domains</label>'+domains.map((d,j)=>tab(String(j),d,'<i>0'+(j+1)+'</i>')).join('')
-$('count').innerHTML='<b>Question '+(pos+1)+' of '+seq.length+'</b> <span class="muted"> · '+num+' answered</span>'
+ const questionLabel = s.mode === 'all' ? `Question ${i + 1} of ${Q.length}` : `Question ${i + 1}`
+ const viewPosition = s.mode === 'all' ? '' : ` · ${pos + 1} of ${seq.length} in this view`
+ $('count').innerHTML = `<b>${questionLabel}</b> <span class="muted">${viewPosition} · ${num} answered</span>`
 $('bar').style.width=100*num/seq.length+'%'
 $('domain').textContent='0'+(q.d+1)+'  ·  '+domains[q.d]
 $('bookmark').innerHTML=flag+(s.marks.includes(i)?' Saved':' Save')
@@ -123,7 +125,24 @@ function again(){retry=true;clearPick();$('title').scrollIntoView({block:'center
 function submitAnswer(){let i=s.i;if((done(i)&&!retry)||s.draft[i]?.length!==Q[i].a.length)return;s.answers[i]=s.draft[i];delete s.draft[i];retry=false;render();$('feedback').scrollIntoView({block:'nearest'})}
 function advance(){let j=seq.indexOf(s.i),next=seq.slice(j+1).concat(seq.slice(0,j)).find(i=>!done(i));if(next!=null)go(next);else if(j+1<seq.length)step(1);else summary()}
 function popup(t,html){$('heading').textContent=t;$('content').innerHTML=html;$('modal').showModal();$('modal').scrollTop=0}
-function mapOpen(){popup('Question map','<p>Green = correct · Red = incorrect · White = unanswered</p><div id="grid">'+seq.map(i=>'<button class="'+(done(i)?right(i)?'yes':'no':'')+(i===s.i?' here':'')+'" onclick="go('+i+')">'+(i+1)+'</button>').join('')+'</div>')}
+function jumpFromMap(index) {
+ if (!seq.includes(index)) s.mode = 'all'
+ go(index)
+}
+
+function mapOpen() {
+ const buttons = all.map(index => {
+  const number = index + 1
+  const answered = done(index)
+  const correct = right(index)
+  const status = answered ? (correct ? 'correct' : 'incorrect') : 'unanswered'
+  const resultClass = answered ? (correct ? 'yes' : 'no') : ''
+  const current = index === s.i
+  const currentAttribute = current ? ' aria-current="true"' : ''
+  return `<button class="${resultClass}${current ? ' here' : ''}" aria-label="Question ${number}, ${status}"${currentAttribute} onclick="jumpFromMap(${index})">${number}</button>`
+ }).join('')
+ popup('Question map', '<p>Green = correct · Red = incorrect · White = unanswered · Purple outline = current question</p><div id="grid">'+buttons+'</div>')
+}
 function summary(){popup('Practice summary','<p>'+all.filter(right).length+' correct · '+list('miss').length+' incorrect · '+list('new').length+' unanswered</p>'+domains.map((d,i)=>'<p>'+d+' — '+list(i).filter(right).length+' correct out of '+list(i).filter(done).length+' submitted</p>').join('')+(list('miss').length?'<button onclick="mode(\'miss\')">Review incorrect</button> ':'')+(list('new').length?'<button class="primary" onclick="mode(\'new\')">Continue practice</button>':''))}
 function credits(){popup('Sources & licences','<p>Community practice questions. Scores use the published answer keys. Retrying replaces your previous result.</p>'+$('source').innerHTML)}
 function resetAsk(){popup('Reset all progress?','<p>This clears every answer, score and bookmark in this browser.</p><div class="row"><button onclick="$(\'modal\').close()">Cancel</button><button class="no" onclick="s=init();go(0)">Reset progress</button></div>')}
