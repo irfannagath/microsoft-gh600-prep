@@ -1,19 +1,21 @@
 # GH-600 • Developing in Agentic AI Systems
 
-**168 published practice questions** · Six exam domains · 15 December 2026
+**181 practice questions** · Six exam domains
 
-These community-authored questions are for practice. They have no verified status as live or past exam items. Each question retains the source wording and option order. The [answer key](#answer-key) gives the original authors’ answers and explanations. [Sources and licences](#sources-and-licences) appear at the end.
+Q001–Q168 retain the community sources’ wording and option order. Q169–Q181 are original scenarios that target gaps in study-guide coverage. None are verified live or past exam items. See the [answer key](#answer-key) for explanations and [sources and licences](#sources-and-licences) for attribution.
 
 Choose one answer unless the question specifies more. The percentages come from the [Microsoft Learn study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600).
 
-| Domain | Exam weight | Questions | Count |
-|---|---:|---:|---:|
-| 1. Prepare agent architecture and SDLC processes | 15–20% | [Q001](#q001)–Q043 | 43 |
-| 2. Implement tool use and environment interaction | 20–25% | [Q044](#q044)–Q080 | 37 |
-| 3. Manage memory, state, and execution | 10–15% | [Q081](#q081)–Q096 | 16 |
-| 4. Perform evaluation, error analysis, and tuning | 15–20% | [Q097](#q097)–Q123 | 27 |
-| 5. Orchestrate multi-agent coordination | 15–20% | [Q124](#q124)–Q147 | 24 |
-| 6. Implement guardrails and accountability | 10–15% | [Q148](#q148)–Q168 | 21 |
+Use the [study guide coverage map](#study-guide-coverage) to find questions for any exam objective.
+
+| Domain | Exam weight | Community questions | Targeted practice | Total |
+|---|---:|---|---|---:|
+| 1. Prepare agent architecture and SDLC processes | 15–20% | [Q001](#q001)–Q043 | [Q169](#q169) | 44 |
+| 2. Implement tool use and environment interaction | 20–25% | [Q044](#q044)–Q080 | [Q170](#q170)–Q173 | 41 |
+| 3. Manage memory, state, and execution | 10–15% | [Q081](#q081)–Q096 | [Q174](#q174)–Q175 | 18 |
+| 4. Perform evaluation, error analysis, and tuning | 15–20% | [Q097](#q097)–Q123 | [Q176](#q176)–Q177 | 29 |
+| 5. Orchestrate multi-agent coordination | 15–20% | [Q124](#q124)–Q147 | [Q178](#q178)–Q180 | 27 |
+| 6. Implement guardrails and accountability | 10–15% | [Q148](#q148)–Q168 | [Q181](#q181) | 22 |
 
 ## 1. Prepare agent architecture and SDLC processes
 
@@ -1603,6 +1605,125 @@ Which gives the strongest enforcement that a forbidden tool never runs, independ
 - **C.** A comment in the PR template
 - **D.** A higher autonomy level
 
+## Targeted practice
+
+### Q169
+
+A planning agent proposes changes for a repository migration. The plan follows the required schema, but one step targets a different repository and the base commit has changed since planning. The workflow requires maintainer approval before edits. What should the coordinator do?
+
+- **A.** Let the executor run the in-scope steps now and send the rest for review.
+- **B.** Reject the proposed plan, refresh the repository state, and require approval of the corrected plan before enabling writes.
+- **C.** Ask the maintainer to approve the current plan, then let the executor silently drop any out-of-scope steps.
+- **D.** Accept the plan because it validates against the schema and rely on tests after the edits.
+
+### Q170
+
+A VS Code custom agent should read GitHub issues and pull requests but should not be able to change them. Your organization already approves GitHub's remote MCP server. Which setup connects the server and limits what the agent can do?
+
+- **A.** Register the server in VS Code and give the agent all its tools; tell the agent in its prompt not to write.
+- **B.** List the server in the organization's registry; the registry alone connects it to the custom agent.
+- **C.** Register the GitHub MCP endpoint as an HTTP server in VS Code, expose only the needed read tools to the custom agent, and authenticate with minimal access.
+- **D.** List issue and pull-request tools in the agent profile without a server connection, since the profile handles transport and authentication.
+
+### Q171
+
+A scheduled agent should prepare documentation updates without a human initiating each run. It must open reviewable pull requests in one repository but must not push directly to the default branch or merge. Which design fits?
+
+- **A.** Allow the dedicated agent identity to create a topic branch, push its commits there, and open a PR in that repository. Enforce default-branch review and deny the agent a bypass.
+- **B.** Give the agent a read-only repository identity and rely on its ability to write to the runner's local checkout to publish a PR.
+- **C.** Let the agent push directly to the default branch once local tests pass, then open a PR documenting the change.
+- **D.** Use an organization-admin identity so branch protections cannot prevent it from opening a PR.
+
+### Q172
+
+A maintainer asks who authorized an agent to change a release checklist and which exact run made the edit. Which evidence should the workflow record?
+
+- **A.** The agent's final summary and the total number of edited lines.
+- **B.** The user who owns the repository and a list of every available agent tool.
+- **C.** A copy of the full prompt and unredacted responses from all tools.
+- **D.** The run ID, acting identity, affected item, action outcome, and authorization reference, linked from the resulting PR or workflow artifact.
+
+### Q173
+
+A release-notes agent updated two checklist entries through an API before a third update failed permanently. Another user edited one of the two entries after the agent's update. How should the workflow roll back?
+
+- **A.** Retry the entire job without checking which updates already succeeded.
+- **B.** Use the recorded before/after versions to reverse only changes still attributable to the failed run, verify the result, and escalate the independently edited entry.
+- **C.** Restore both entries from the initial snapshot regardless of intervening edits.
+- **D.** Mark the run as complete and let the next scheduled job reconcile the state.
+
+### Q174
+
+An agent uses memory across weekly documentation jobs. Which policy keeps memory useful without treating old scratch notes as permanent instructions?
+
+- **A.** Expire all memory, including approved decisions, whenever the context window fills.
+- **B.** Keep every intermediate tool response for a year and reset only after a failure.
+- **C.** Separate scratch notes from verified decisions, expire transient facts, prune superseded entries, and reset task-local memory at task completion or a scope change.
+- **D.** Preserve the most recently used notes indefinitely and purge anything the agent has not referenced today.
+
+### Q175
+
+A CI agent is resuming a task started in an IDE. Its local summary still says to use API v1, but the linked issue records an approved switch to v2 and the branch has advanced. What should it do?
+
+- **A.** Load the shared checkpoint, reconcile it with the latest approved decision and current branch revision, refresh stale items, and resume from the last verified step.
+- **B.** Trust the local summary because it is already part of the agent's context.
+- **C.** Merge both versions into the prompt and let the model choose whichever version best fits the patch.
+- **D.** Discard all completed work and restart from the original task description.
+
+### Q176
+
+Evaluation shows that a documentation agent fails on tasks where retrieval supplies policies from retired services. It succeeds when given the same current-service inputs without that extra memory. What should the team change first?
+
+- **A.** Raise the retrieval limit so current-service documents have more chances to appear.
+- **B.** Add a generic reminder to be accurate but leave the retrieval scope unchanged.
+- **C.** Disable all memory permanently and judge the result on the next production run.
+- **D.** Filter retrieval by service and policy version, invalidate retired policies, and rerun the same evaluation cases and a regression set.
+
+### Q177
+
+A PR summarizer routinely calls a broad repository search, adding latency and irrelevant context. On the benchmark, reading the PR title and diff yields equally accurate summaries. The agent currently has write tools it never needs. Which tuning change best fits the evidence?
+
+- **A.** Keep all tools enabled and add more search retries to improve results.
+- **B.** Make PR metadata and diff tools the default, remove unneeded write access, and compare accuracy and latency against the baseline.
+- **C.** Remove the diff tool and use only the PR title to minimize tool calls.
+- **D.** Require manual approval for every repository read while keeping write access for flexibility.
+
+### Q178
+
+A generator handed off a patch to a reviewer, the reviewer recorded a pass, and the shipped change later failed. Which artifact would best let the team determine whether the reviewer checked the same revision that shipped?
+
+- **A.** An aggregate count of review passes and failures for the week.
+- **B.** The final PR diff and a list of agent names.
+- **C.** A correlated run record with agent versions, input and output revisions, handoff timestamps, decision summaries, and links to check results and the shipped commit.
+- **D.** A chronological transcript with no task identifiers, revision references, or links to workflow runs.
+
+### Q179
+
+Three agents in a coordinated run have different symptoms. Worker 1 exited with a terminal error before producing its required artifact. Worker 2 is still marked running but has not sent a heartbeat or made progress for longer than its timeout. Worker 3 produced two of three required outputs and exited. How should the coordinator classify them?
+
+- **A.** Worker 1 failed, Worker 2 stalled, and Worker 3 completed only partially. Verify any usable outputs before resuming dependent work.
+- **B.** All three stalled because the overall workflow has not finished.
+- **C.** Worker 1 failed, Worker 2 is healthy because it is marked running, and Worker 3 succeeded because it produced usable outputs.
+- **D.** Worker 1 is partial, Worker 2 failed, and Worker 3 stalled.
+
+### Q180
+
+A coordinator must add a new test agent and gradually replace its existing reviewer. Several runs are already in flight. Which rollout protects those runs and preserves the audit trail?
+
+- **A.** Replace the reviewer profile in place and send the new test agent work immediately so all runs use the same configuration.
+- **B.** Cancel all active runs before testing the changes, then restart them against the newest versions.
+- **C.** Give both new agents production write access and accept whichever output arrives first.
+- **D.** Define the new agent's input/output contract and permissions, shadow-test the changes, pin in-flight runs to their existing versions, and route new runs to the validated versions gradually.
+
+### Q181
+
+A support agent can draft issue replies. Company policy forbids publishing private customer details and requires human judgment for disputed account actions. Which design balances delivery speed and Responsible AI requirements?
+
+- **A.** Publish replies automatically and run a privacy audit at the end of each month.
+- **B.** Allow routine drafts and permitted low-risk actions to proceed, block prohibited disclosures at the publishing boundary, and route disputed or irreversible account actions to an authorized reviewer.
+- **C.** Let a maintainer approve exceptions for all disclosures through the same queue as routine drafts.
+- **D.** Require approval for every read and draft but let the agent execute disputed account actions directly.
+
 ## Answer key
 
 ### 1. Prepare agent architecture and SDLC processes
@@ -2120,6 +2241,178 @@ Never put secrets in instruction files or plain-text YAML. Actions secrets/varia
 
 **[Q168](#q168) · B** &nbsp; [S21](https://github.com/cesalas13/gh-600-study-kit/blob/main/questions.js#L299)  
 Hooks enforce rules independent of the model. Instructions are only guidance the model may ignore.
+
+### Targeted practice answers
+
+**[Q169](#q169) · B** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#define-boundaries-between-planning-reasoning-and-action)
+
+Schema validation checks the plan's shape, not whether its steps are authorized or its assumptions are current. Check targets, dependencies, and preconditions before handing the plan off. Approval applies to the corrected plan, not to a version that the executor later changes.
+
+**[Q170](#q170) · C** &nbsp; [Study reference](https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/customize-copilot/extend-copilot-with-tools-and-context/set-up-the-github-mcp-server)
+
+Server registration establishes the connection. The agent's tool selection controls what it sees, while read-only server configuration and narrowly scoped credentials enforce access at separate layers. Registry approval does not establish a connection or authorize individual operations.
+
+**[Q171](#q171) · A** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#integrate-agents-within-development-environments)
+
+Creating branches and PRs requires write authority for those operations, not authority to land the change. Scope the identity to the repository and enforce branch and merge restrictions outside the model. The agent can prepare the PR autonomously while maintainers retain control over merging.
+
+**[Q172](#q172) · D** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#operate-agents-with-safe-execution-paths-and-robust-error-handling)
+
+A correlation ID and the acting identity connect the resulting change to the actual run. The authorization reference connects it to a policy decision or approval. Record relevant before/after identifiers and results without logging credentials or unrelated private data.
+
+**[Q173](#q173) · B** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#operate-agents-with-safe-execution-paths-and-robust-error-handling)
+
+An external write may need a compensating action rather than a Git revert. Check the current version before applying the inverse change so rollback cannot erase a concurrent edit. Verify what was restored and preserve the remaining conflict for human resolution.
+
+**[Q174](#q174) · C** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#implement-agent-memory-strategies)
+
+Expiration limits how long volatile information is trusted; pruning removes duplicates or superseded entries; resetting clears task-local state at a defined boundary. Keep approved decisions in versioned, durable artifacts with their own retention rules.
+
+**[Q175](#q175) · A** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#ensure-continuity-of-agent-memory-and-state-across-tools-and-environments)
+
+A shared checkpoint can record the task ID, completed steps, decision links, and source revision. Revalidate that information against its authoritative sources before resuming. Resolve inconsistencies explicitly rather than combining competing instructions or repeating work unnecessarily.
+
+**[Q176](#q176) · D** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#tune-agent-behavior-based-on-evaluation-results)
+
+The comparison implicates memory retrieval rather than the model's basic writing ability. Narrow retrieval and invalidate obsolete records while preserving useful current context. Re-running the same cases with a regression set shows whether the change fixes the failure without harming other tasks.
+
+**[Q177](#q177) · B** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#tune-agent-behavior-based-on-evaluation-results)
+
+The benchmark supports a narrower tool set, not removing information that contributed to accuracy. Match tools to the task, revoke unnecessary write access, and rerun representative cases to confirm latency improves without reducing quality.
+
+**[Q178](#q178) · C** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#configure-observability-for-multi-agent-behavior-by-using-logs-artifacts-and-operational-signals)
+
+Link each handoff to the exact input and output revisions and record who made the decision and what evidence they used. Post-run, compare the reviewed revision with the shipped commit and trace any change back through the handoffs. A pass result or final diff alone cannot establish what was reviewed.
+
+**[Q179](#q179) · A** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#detect-and-respond-to-multi-agent-failures-and-degraded-behavior)
+
+A terminal error is a failure; a running status without progress past the deadline indicates a stall; missing required outputs indicate partial completion. Preserve verified outputs and choose recovery per worker. Do not advance dependencies until their required inputs are complete and validated.
+
+**[Q180](#q180) · D** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#manage-the-lifecycle-of-agents-within-multi-agent-workflows)
+
+A defined contract lets the new agent join without breaking consumers. Version pinning keeps running tasks consistent, and a gradual rollout can be reversed for new work. Drain existing runs before decommissioning old versions, revoke retired access, and retain versioned records and decisions.
+
+**[Q181](#q181) · B** &nbsp; [Study reference](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#implement-guardrails-and-human-in-the-loop-workflows)
+
+Use risk-based autonomy: draft and act automatically where the risk is low and policy permits it. Enforce hard prohibitions at the action boundary rather than treating approval as a policy bypass. Reserve human judgment and explicit authorization for consequential or irreversible actions.
+
+## Study guide coverage
+
+The map follows all 65 objectives in the [Microsoft Learn skills outline](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#skills-measured), last updated May 13, 2026. Each row links to practice for that objective. The outline is not an exhaustive list of possible exam questions.
+
+### 1. Prepare agent architecture and SDLC processes (15–20%)
+
+| Study guide objective | Practice |
+|---|---|
+| **[SDLC integration](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#integrate-agents-into-the-software-development-lifecycle-sdlc)** | |
+| Choose which SDLC steps to delegate | [Q010](#q010), [Q035](#q035) |
+| Recognize and address agent anti-patterns | [Q003](#q003), [Q023](#q023), [Q041](#q041) |
+| Specify inputs, outputs, and criteria for completion | [Q004](#q004), [Q017](#q017) |
+| **[Planning and execution boundaries](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#define-boundaries-between-planning-reasoning-and-action)** | |
+| Separate planning from execution | [Q005](#q005), [Q027](#q027) |
+| Produce a structured plan | [Q012](#q012) |
+| Check the plan against scope, policy, and current state | [Q169](#q169) |
+| Block execution until checks and approval are complete | [Q027](#q027), [Q169](#q169) |
+| **[Observability and control](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#configure-observability-and-control-for-autonomous-agents)** | |
+| Set the degree of autonomy and enforce guardrails | [Q013](#q013), [Q028](#q028) |
+| Produce artifacts reviewers can inspect in development tools | [Q021](#q021), [Q043](#q043), [Q172](#q172) |
+| Target human intervention to decisions that need it | [Q010](#q010), [Q018](#q018) |
+
+### 2. Implement tool use and environment interaction (20–25%)
+
+| Study guide objective | Practice |
+|---|---|
+| **[Tool selection and configuration](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#select-and-configure-agent-tools)** | |
+| Choose tools based on what the task needs | [Q059](#q059), [Q074](#q074), [Q170](#q170) |
+| Configure the tools an agent can call | [Q038](#q038), [Q170](#q170) |
+| Enforce tool permissions | [Q052](#q052), [Q059](#q059), [Q074](#q074) |
+| **[MCP setup](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#configure-mcp-servers)** | |
+| Connect a server and expose specific tools to the agent | [Q170](#q170) |
+| Set up the remote GitHub MCP server | [Q045](#q045), [Q047](#q047), [Q170](#q170) |
+| Set up and populate a registry | [Q049](#q049), [Q062](#q062) |
+| Apply an MCP server allowlist | [Q050](#q050), [Q051](#q051), [Q062](#q062), [Q073](#q073) |
+| **[Development environments](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#integrate-agents-within-development-environments)** | |
+| Choose an appropriate execution context | [Q033](#q033), [Q034](#q034), [Q069](#q069) |
+| Limit access to a specific repository | [Q052](#q052), [Q074](#q074), [Q171](#q171) |
+| Invoke the agent from CI | [Q056](#q056), [Q077](#q077) |
+| Restrict the branches an agent can act on | [Q058](#q058), [Q171](#q171) |
+| Let the agent create a branch and open a PR autonomously | [Q171](#q171) |
+| Handle environment constraints such as network access and private dependencies | [Q031](#q031), [Q032](#q032), [Q053](#q053) |
+| **[Errors and safe execution](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#operate-agents-with-safe-execution-paths-and-robust-error-handling)** | |
+| Diagnose and handle specific errors | [Q057](#q057), [Q066](#q066) |
+| Retry temporary failures with a limit and backoff | [Q075](#q075) |
+| Undo changes safely after a partial failure | [Q173](#q173) |
+| Escalate unrecoverable or out-of-scope work | [Q070](#q070), [Q079](#q079), [Q173](#q173) |
+| Attribute actions to runs, identities, and approvals | [Q071](#q071), [Q172](#q172) |
+
+### 3. Manage memory, state, and execution (10–15%)
+
+| Study guide objective | Practice |
+|---|---|
+| **[Memory strategies](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#implement-agent-memory-strategies)** | |
+| Choose short-term, long-term, or external memory | [Q081](#q081), [Q088](#q088) |
+| Keep memory relevant to the task | [Q082](#q082), [Q090](#q090) |
+| Define expiration, pruning, and reset rules | [Q089](#q089), [Q174](#q174) |
+| **[Persistence and drift](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#persist-agent-state-and-manage-context-drift)** | |
+| Record progress and decisions in durable artifacts | [Q083](#q083), [Q087](#q087), [Q094](#q094) |
+| Resume from verified progress and honor prior decisions | [Q083](#q083), [Q175](#q175) |
+| Detect and correct drift during a long run | [Q091](#q091), [Q092](#q092) |
+| **[Continuity across environments](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#ensure-continuity-of-agent-memory-and-state-across-tools-and-environments)** | |
+| Share state between tools or environments | [Q093](#q093), [Q175](#q175) |
+| Resolve conflicting copies of task context | [Q175](#q175) |
+| Detect and refresh stale state | [Q065](#q065), [Q092](#q092), [Q175](#q175) |
+
+### 4. Perform evaluation, error analysis, and tuning (15–20%)
+
+| Study guide objective | Practice |
+|---|---|
+| **[Evaluation signals](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#define-success-criteria-and-evaluation-signals-for-agent-tasks)** | |
+| Specify outcomes and operating constraints | [Q004](#q004), [Q117](#q117), [Q122](#q122) |
+| Select qualitative and quantitative signals | [Q097](#q097), [Q105](#q105) |
+| Evaluate against the actual development intent | [Q105](#q105), [Q117](#q117), [Q122](#q122) |
+| Use automated scans to produce evaluation evidence | [Q098](#q098), [Q099](#q099), [Q106](#q106) |
+| **[Failure and root-cause analysis](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#analyze-agent-failures-and-identify-root-causes)** | |
+| Use logs, plans, traces, outputs, and workflow artifacts to find failures | [Q104](#q104), [Q119](#q119), [Q178](#q178) |
+| Distinguish reasoning, tool, context, and environment failures | [Q101](#q101), [Q115](#q115), [Q123](#q123) |
+| **[Tuning from evidence](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#tune-agent-behavior-based-on-evaluation-results)** | |
+| Revise instructions, workflows, or constraints | [Q102](#q102), [Q103](#q103), [Q112](#q112) |
+| Adjust what the agent remembers or retrieves | [Q176](#q176) |
+| Adjust tool selection and permissions | [Q068](#q068), [Q177](#q177) |
+
+### 5. Orchestrate multi-agent coordination (15–20%)
+
+| Study guide objective | Practice |
+|---|---|
+| **[Coordination and conflict handling](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#operate-and-manage-multi-agent-workflows)** | |
+| Choose an orchestration pattern | [Q124](#q124), [Q125](#q125), [Q135](#q135) |
+| Isolate work that runs in parallel | [Q126](#q126), [Q145](#q145) |
+| Resolve overlapping changes, duplicate work, and contradictory outputs | [Q131](#q131), [Q134](#q134), [Q137](#q137), [Q145](#q145) |
+| **[Multi-agent observability](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#configure-observability-for-multi-agent-behavior-by-using-logs-artifacts-and-operational-signals)** | |
+| Capture artifacts usable for review and audit | [Q143](#q143), [Q178](#q178) |
+| Record decisions, handoffs, and outcomes by agent | [Q143](#q143), [Q178](#q178) |
+| Reconstruct what happened after a run | [Q138](#q138), [Q178](#q178) |
+| **[Multi-agent failure and recovery](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#detect-and-respond-to-multi-agent-failures-and-degraded-behavior)** | |
+| Distinguish failed, partial, and stalled runs | [Q179](#q179) |
+| Respond to degraded execution or coordination | [Q132](#q132), [Q146](#q146), [Q179](#q179) |
+| Recover with targeted rollback and human intervention | [Q128](#q128), [Q146](#q146) |
+| **[Agent lifecycle](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#manage-the-lifecycle-of-agents-within-multi-agent-workflows)** | |
+| Introduce a new agent into an existing workflow | [Q180](#q180) |
+| Change or replace an agent without disrupting active runs | [Q180](#q180) |
+| Retire an agent without losing continuity or audit evidence | [Q139](#q139), [Q140](#q140), [Q180](#q180) |
+
+### 6. Implement guardrails and accountability (10–15%)
+
+| Study guide objective | Practice |
+|---|---|
+| **[Risk-based autonomy](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#define-autonomy-levels)** | |
+| Classify operational, security, and compliance risk | [Q148](#q148), [Q151](#q151), [Q158](#q158), [Q181](#q181) |
+| Assign autonomy that meets security and Responsible AI requirements | [Q152](#q152), [Q153](#q153), [Q181](#q181) |
+| **[Guardrails and human review](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-600#implement-guardrails-and-human-in-the-loop-workflows)** | |
+| Identify actions that require human judgment | [Q151](#q151), [Q152](#q152), [Q181](#q181) |
+| Block actions that violate policy | [Q155](#q155), [Q168](#q168), [Q181](#q181) |
+| Enforce least privilege for tools and execution contexts | [Q149](#q149), [Q158](#q158), [Q162](#q162) |
+| Authorize irreversible or compliance-sensitive actions through controlled paths | [Q152](#q152), [Q159](#q159), [Q181](#q181) |
+| Avoid approvals that do not reduce risk | [Q018](#q018), [Q152](#q152), [Q181](#q181) |
 
 ## Sources and licences
 
