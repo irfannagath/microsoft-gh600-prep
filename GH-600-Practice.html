@@ -123,9 +123,18 @@ function pick(j){let a=s.draft[s.i]||[],l=letters[j],n=Q[s.i].a.length;s.draft[s
 function clearPick(){delete s.draft[s.i];render()}
 function again(){retry=true;clearPick();$('title').scrollIntoView({block:'center'})}
 function submitAnswer(){let i=s.i;if((done(i)&&!retry)||s.draft[i]?.length!==Q[i].a.length)return;s.answers[i]=s.draft[i];delete s.draft[i];retry=false;render();$('feedback').scrollIntoView({block:'nearest'})}
-function advance(){let j=seq.indexOf(s.i),next=seq.slice(j+1).concat(seq.slice(0,j)).find(i=>!done(i));if(next!=null)go(next);else if(j+1<seq.length)step(1);else summary()}
+function nextUnanswered(questions) {
+ const unanswered = questions.filter(index => !done(index))
+ return unanswered.find(index => index > s.i) ?? unanswered[0]
+}
+
+function advance() {
+ const next = nextUnanswered(seq) ?? nextUnanswered(all)
+ if (next === undefined) summary()
+ else jumpToQuestion(next)
+}
 function popup(t,html){$('heading').textContent=t;$('content').innerHTML=html;$('modal').showModal();$('modal').scrollTop=0}
-function jumpFromMap(index) {
+function jumpToQuestion(index) {
  if (!seq.includes(index)) s.mode = 'all'
  go(index)
 }
@@ -139,7 +148,7 @@ function mapOpen() {
   const resultClass = answered ? (correct ? 'yes' : 'no') : ''
   const current = index === s.i
   const currentAttribute = current ? ' aria-current="true"' : ''
-  return `<button class="${resultClass}${current ? ' here' : ''}" aria-label="Question ${number}, ${status}"${currentAttribute} onclick="jumpFromMap(${index})">${number}</button>`
+  return `<button class="${resultClass}${current ? ' here' : ''}" aria-label="Question ${number}, ${status}"${currentAttribute} onclick="jumpToQuestion(${index})">${number}</button>`
  }).join('')
  popup('Question map', '<p>Green = correct · Red = incorrect · White = unanswered · Purple outline = current question</p><div id="grid">'+buttons+'</div>')
 }
